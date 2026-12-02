@@ -10,7 +10,4 @@ unary &rarr; ('+' | '-')* power
 
 power &rarr; primary \[ '^' unary \]
 
-primary &rarr; Number 
-             | call 
-             | Ident ['(' [expr (',' expr)* ] ')']
-             | '(' expr ')'
+primary &rarr; Number | Ident ['(' [expr (',' expr)* ] ')'] | '(' expr ')'
