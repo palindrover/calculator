@@ -110,3 +110,8 @@ double eval(const Node& node, const Env& env, Env& vars)
 {
 	return std::visit(EvalVisitor{env, vars}, node.v);
 }
+
+Span spanOf(const Node& n)
+{
+	return std::visit([](const auto& x) {return Span{x.pos, x.len};}, n.v);
+}

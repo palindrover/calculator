@@ -19,9 +19,9 @@ private:
 	const Token& current();
 	void advance();
 	void expect(Tag tag);
+	const Token& peek() const;
 
-	std::unique_ptr<Node> parseState();
-	std::unique_ptr<Node> parseVar();
+	std::unique_ptr<Node> parseStatement();
 	std::unique_ptr<Node> parsePower();
 	std::unique_ptr<Node> parseUnary();
 	std::unique_ptr<Node> parseTerm();

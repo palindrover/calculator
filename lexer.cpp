@@ -1,4 +1,5 @@
 #include "lexer.h"
+#include "enums.h"
 
 std::string tagName(Tag tag)
 {
@@ -13,6 +14,7 @@ std::string tagName(Tag tag)
 	case Slash: return "Slash";
 	case Caret: return "Caret";
 	case Mod: return "Mod";
+	case Equal: return "Equal";
 	case LParen: return "LParen";
 	case RParen: return "RParen";
 	case End: return "End";
@@ -34,6 +36,7 @@ std::string tagChar(Tag tag)
 	case Slash: return "/";
 	case Caret: return "^";
 	case Mod: return "%";
+	case Equal: return "=";
 	case LParen: return "(";
 	case RParen: return ")";
 	case End: return "End";
@@ -72,6 +75,8 @@ BinOp tagToBinary(Tag tag)
 		return BinOp::Mod;
 	case Tag::Caret:
 		return BinOp::Pow;
+	case Tag::Equal:
+		return BinOp::Equal;
 	default:
 		break;
 	}
@@ -95,6 +100,8 @@ char opSymbol(BinOp op)
 		return '%';
 	case Pow:
 		return '^';
+	case Equal:
+		return '=';
 		break;
 	}
 	throw std::logic_error("неизвестный оператор");
@@ -149,6 +156,10 @@ std::vector<Token> lexer(const std::string& str)
 
 		case '%':
 			tokens.push_back(Token{i, 1, Tag::Mod, "%"});
+			break;
+
+		case '=':
+			tokens.push_back(Token{i, 1, Tag::Equal, "="});
 			break;
 
 		case ' ':

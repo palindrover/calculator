@@ -32,6 +32,11 @@ struct EvalVisitor
 	double operator()(const AssignNode& node) const;
 };
 
+struct Span {std::size_t pos, len;};
+
 void print(const Node& node, std::ostream& out);
 
 double eval(const Node& node, const Env& env, Env& vars);
+
+Span spanOf(const Node& n);
+

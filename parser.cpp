@@ -1,10 +1,16 @@
 #include "parser.h"
+#include "errors.h"
+#include "node.h"
+#include "visitor.h"
+#include <cstddef>
+#include <memory>
+#include <variant>
 
 Parser::Parser(std::vector<Token> tokens) : tokens(std::move(tokens)) {}
 
 std::unique_ptr<Node> Parser::parse()
 {
-	std::unique_ptr<Node> value = parseExpr();
+	std::unique_ptr<Node> value = parseStatement();
 	if(current().tag != Tag::End)
 		throw ParseError("лишние символы после выражения", current().pos,
 				current().len);
@@ -27,6 +33,11 @@ void Parser::expect(Tag tag)
 		throw ParseError(std::string("ожидалось ") + tagChar(tag), current().pos,
 				current().len);
 	else advance();
+}
+
+const Token& Parser::peek() const
+{
+	return tokens[pos + 1];
 }
 
 std::unique_ptr<Node> Parser::parsePower()
@@ -132,4 +143,29 @@ std::unique_ptr<Node> Parser::parsePrimary()
 	default:
 		throw ParseError("ожидалось число или (", current().pos, current().len);
 	}
+}
+
+std::unique_ptr<Node> Parser::parseStatement()
+{
+	std::unique_ptr<Node> left = parseExpr();
+
+	if(current().tag == Tag::Equal)
+	{
+		advance();
+		Token right = current();
+		auto *id = std::get_if<IdentNode>(&left->v);
+		if(!id) 
+			throw ParseError("слева от = должна быть переменная", 
+					spanOf(*left).pos, spanOf(*left).len);
+
+		std::unique_ptr<Node> value = parseStatement();
+		std::string name = id->text;
+		std::size_t pos = spanOf(*left).pos, 
+			len = spanOf(*value).pos + spanOf(*value).len - pos;
+
+		return std::make_unique<Node>(Node{AssignNode{name, std::move(value),
+				pos, len}});
+	}
+
+	return left;
 }

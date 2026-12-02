@@ -16,6 +16,7 @@ enum class Tag
 	Slash,
 	Caret,
 	Mod,
+	Equal,
 	LParen,
 	RParen,
 	End,
@@ -29,7 +30,8 @@ enum class BinOp
 	Mul,
 	Div,
 	Mod,
-	Pow
+	Pow,
+	Equal
 };
 
 enum class UnOp
