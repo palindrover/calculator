@@ -4,6 +4,7 @@
 #include <iostream>
 #include <ostream>
 #include <unistd.h>
+#include <variant>
 #include "enums.h"
 #include "lexer.h"
 #include "errors.h"
@@ -15,7 +16,7 @@
 
 Грамматика
 
-statement -> Ident '=' expr
+statement -> Ident '=' statement | expr
 expr -> term ( ('+' | '-') term )*
 term -> unary ( ('*' | '/' | '%') unary )*
 unary -> ('+' | '-')* power
@@ -41,7 +42,14 @@ int main()
 			double result = eval(*tree, Idents, Vars);
 
 			if(interactive)	
-				std::cout << "\x1b[A\r" << s << " = " << result << "\n\n";
+			{
+				std::cout << "\x1b[A\r";
+
+				if(!std::holds_alternative<AssignNode>(tree->v))
+					std::cout << s << " = " << result;
+
+				std::cout << "\n\n";
+			}
 			else
 				std::cout << result << "\n\n";
 		}

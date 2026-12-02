@@ -1,4 +1,5 @@
 #include "parser.h"
+#include "enums.h"
 #include "errors.h"
 #include "node.h"
 #include "visitor.h"
@@ -59,6 +60,9 @@ std::unique_ptr<Node> Parser::parsePower()
 
 std::unique_ptr<Node> Parser::parseUnary()
 {
+	if(current().tag != Tag::Plus && current().tag != Tag::Minus)
+		return parsePower();
+
 	int cnt = 0;
 	std::size_t opPos = current().pos, opLen = 1;
 
